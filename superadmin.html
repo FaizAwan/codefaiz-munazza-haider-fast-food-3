@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superadmin Portal — Haider Fast Food &amp; BBQ</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="portal-styles.css" />
+</head>
+<body>
+  <div class="portal-hub-bar">
+    <div class="portal-hub-links">
+      <a href="index.html">Website</a>
+      <a href="customer.html">Customer Portal</a>
+      <a href="superadmin.html" class="active">Superadmin</a>
+      <a href="waiter.html">Waiter</a>
+      <a href="chef.html">Chef (KDS)</a>
+      <a href="cashier.html">Cashier</a>
+    </div>
+    <div class="live-clock-pill" id="liveClock">--:--:--</div>
+  </div>
+
+  <div class="staff-layout">
+    <aside class="staff-sidebar">
+      <a href="index.html" class="staff-brand" style="text-decoration:none; color:inherit;">
+        <img src="assets/logo.png" alt="Logo" />
+        <div>
+          <strong>SUPERADMIN</strong>
+          <span>Full Control</span>
+        </div>
+      </a>
+      <button class="nav-tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-tab-btn" onclick="switchTab('kitchen', this)">Kitchen Screen</button>
+      <button class="nav-tab-btn" onclick="switchTab('delivery', this)">Delivery Orders</button>
+      <button class="nav-tab-btn" onclick="switchTab('bills', this)">Bills &amp; Cashier</button>
+      <button class="nav-tab-btn" onclick="switchTab('menu', this)">Menu Manager</button>
+      <button class="nav-tab-btn" onclick="switchTab('datatable', this)">Data Table</button>
+      <button class="nav-tab-btn" style="margin-top:auto; color:#ef4444;" onclick="HAIDER_POS.logoutStaff()">Sign Out</button>
+    </aside>
+
+    <main class="staff-main">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard">
+        <div class="section-header">
+          <h1>Superadmin Dashboard</h1>
+          <button class="btn btn-gold" onclick="renderAll()">↻ Refresh Data</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="panel-box">
+          <h3 style="margin-bottom:12px;">Recent Customer Feedback</h3>
+          <div id="adminFeedbackList" style="display:grid; gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- KITCHEN SCREEN -->
+      <section id="tab-kitchen" style="display:none;">
+        <div class="section-header"><h1>Live Kitchen Screen (KDS)</h1></div>
+        <div class="kds-grid" id="kdsGrid"></div>
+      </section>
+
+      <!-- DELIVERY ORDERS -->
+      <section id="tab-delivery" style="display:none;">
+        <div class="section-header"><h1>Delivery Orders</h1></div>
+        <div class="kds-grid" id="deliveryGrid"></div>
+      </section>
+
+      <!-- BILLS & CASHIER (BARCODE) -->
+      <section id="tab-bills" style="display:none;">
+        <div class="section-header"><h1>Bills &amp; Cashier (Online Barcode)</h1></div>
+        <div class="kds-grid" id="billsGrid"></div>
+      </section>
+
+      <!-- MENU MANAGER -->
+      <section id="tab-menu" style="display:none;">
+        <div class="section-header"><h1>Menu Manager</h1></div>
+        <div class="panel-box">
+          <h3 style="margin-bottom:12px;">Add New Menu Item</h3>
+          <form id="addMenuForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            <input type="text" id="mName" class="input" placeholder="Item Name" required />
+            <input type="text" id="mCat" class="input" placeholder="Category (e.g. BBQ, Burgers)" required />
+            <input type="number" id="mPrice" class="input" placeholder="Price (Rs.)" required />
+            <button type="submit" class="btn btn-gold">+ Add Item</button>
+          </form>
+        </div>
+        <div class="panel-box table-wrap">
+          <table class="data-table" id="menuTable"></table>
+        </div>
+      </section>
+
+      <!-- DATA TABLE -->
+      <section id="tab-datatable" style="display:none;">
+        <div class="section-header">
+          <h1>Master Orders Data Table</h1>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="dtSearch" class="input" style="width:220px;" placeholder="Search ID, name, email..." oninput="renderDataTable()" />
+            <button class="btn btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="panel-box table-wrap">
+          <table class="data-table" id="masterDataTable"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BARCODE PAYMENT MODAL -->
+  <div class="modal-backdrop dark-modal" id="barcodeModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="bcTitle">Online Payment Barcode</h3>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('barcodeModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Scan with Easypaisa / JazzCash / Raast / Banking App to settle bill.</p>
+      <div id="bcSvgWrap" style="margin-bottom:14px;"></div>
+      <div id="bcAmount" style="font-size:20px; font-weight:800; color:var(--gold-light); text-align:center; margin-bottom:14px;"></div>
+      <button class="btn btn-green" style="width:100%;" id="bcConfirmBtn">✓ Mark Bill as Paid (Online Barcode)</button>
+    </div>
+  </div>
+
+  <script src="menu-data.js"></script>
+  <script src="portal-core.js"></script>
+  <script>
+    HAIDER_POS.requireStaffAuth("superadmin");
+    HAIDER_POS.startLiveClock("liveClock");
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll("main > section").forEach(s => s.style.display = "none");
+      document.getElementById("tab-" + tab).style.display = "block";
+      document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function renderAll() {
+      const state = HAIDER_POS.loadState();
+      const totalRev = state.orders.filter(o => o.paymentStatus === "Paid").reduce((s, o) => s + o.total, 0);
+      const pendingKds = state.orders.filter(o => o.status === "Pending" || o.status === "Preparing").length;
+      const delCount = state.orders.filter(o => o.type === "Delivery").length;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card"><div class="label">Total Orders</div><div class="value">${state.orders.length}</div><div class="sub">Live POS</div></div>
+        <div class="kpi-card"><div class="label">Paid Revenue</div><div class="value">${HAIDER_POS.formatRs(totalRev)}</div><div class="sub">Collected</div></div>
+        <div class="kpi-card"><div class="label">Active Kitchen</div><div class="value">${pendingKds}</div><div class="sub">Pending / Preparing</div></div>
+        <div class="kpi-card"><div class="label">Delivery Orders</div><div class="value">${delCount}</div><div class="sub">Karachi Delivery</div></div>
+      `;
+
+      document.getElementById("adminFeedbackList").innerHTML = state.feedback.map(f => `
+        <div style="background:var(--bg-panel); padding:12px; border-radius:10px; border:1px solid var(--border-dark);">
+          <strong>${f.name}</strong> (${f.email || "Guest"}) • ${f.rating}/5
+          <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">${f.comment}</p>
+        </div>
+      `).join("");
+
+      // Kitchen Screen
+      document.getElementById("kdsGrid").innerHTML = state.orders.map(o => `
+        <div class="kds-card status-${o.status}">
+          <div class="kds-top">
+            <strong>${o.id} (${o.type}${o.table ? " " + o.table : ""})</strong>
+            <span class="badge badge-${o.status}">${o.status}</span>
+          </div>
+          <ul class="kds-items">${o.items.map(i => `<li><span>${i.qty}x ${i.name}</span><span>${HAIDER_POS.formatRs(i.price * i.qty)}</span></li>`).join("")}</ul>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-blue" onclick="setStatus('${o.id}','Preparing')">Preparing</button>
+            <button class="btn btn-sm btn-green" onclick="setStatus('${o.id}','Ready')">Ready</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Delivery
+      document.getElementById("deliveryGrid").innerHTML = state.orders.filter(o => o.type === "Delivery").map(o => `
+        <div class="kds-card status-${o.status}">
+          <div class="kds-top"><strong>${o.id} • ${o.customerName}</strong><span class="badge badge-${o.status}">${o.status}</span></div>
+          <div style="font-size:13px; color:var(--text-muted);">${o.deliveryLocation}<br>${o.customerPhone}</div>
+          <div style="font-weight:700; color:var(--gold-light);">${HAIDER_POS.formatRs(o.total)} (${o.paymentStatus})</div>
+          <button class="btn btn-sm btn-gold" onclick="setStatus('${o.id}','Delivered')">Mark Delivered</button>
+        </div>
+      `).join("");
+
+      // Bills & Cashier
+      document.getElementById("billsGrid").innerHTML = state.orders.map(o => `
+        <div class="kds-card">
+          <div class="kds-top"><strong>${o.id}</strong><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span></div>
+          <div style="font-size:13px; color:var(--text-muted);">${o.customerName} • ${o.type}</div>
+          <div style="font-size:20px; font-weight:800; color:var(--gold-light);">${HAIDER_POS.formatRs(o.total)}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-gold" onclick="openBarcode('${o.id}', ${o.total})">Online Barcode</button>
+            <button class="btn btn-sm btn-green" onclick="markPaid('${o.id}','Cash')">Cash Paid</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Menu Table
+      document.getElementById("menuTable").innerHTML = `
+        <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${state.menu.slice(0, 40).map(m => `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td>${m.category}</td>
+            <td>${HAIDER_POS.formatRs(m.price)}</td>
+            <td><span class="badge ${m.available ? 'badge-Paid' : 'badge-Unpaid'}">${m.available ? 'Available' : 'Out of Stock'}</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="toggleItem('${m.id}')">Toggle</button></td>
+          </tr>
+        `).join("")}</tbody>
+      `;
+
+      renderDataTable();
+    }
+
+    function renderDataTable() {
+      const state = HAIDER_POS.loadState();
+      const q = (document.getElementById("dtSearch").value || "").toLowerCase();
+      const rows = state.orders.filter(o =>
+        o.id.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || (o.customerEmail || "").toLowerCase().includes(q)
+      );
+      document.getElementById("masterDataTable").innerHTML = `
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Gmail</th><th>Type</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
+        <tbody>${rows.map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customerName}</td>
+            <td>${o.customerEmail || "-"}</td>
+            <td>${o.type}${o.table ? " (" + o.table + ")" : ""}</td>
+            <td>${HAIDER_POS.formatRs(o.total)}</td>
+            <td><span class="badge badge-${o.status}">${o.status}</span></td>
+            <td><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span> (${o.paymentMethod})</td>
+          </tr>
+        `).join("")}</tbody>
+      `;
+    }
+
+    function setStatus(id, status) { HAIDER_POS.updateOrder(id, { status }); renderAll(); }
+    function markPaid(id, method) { HAIDER_POS.updateOrder(id, { paymentStatus: "Paid", paymentMethod: method }); renderAll(); }
+    function toggleItem(id) { HAIDER_POS.toggleMenuAvailability(id); renderAll(); }
+
+    function openBarcode(orderId, total) {
+      document.getElementById("bcTitle").textContent = "Online Payment Barcode — " + orderId;
+      document.getElementById("bcSvgWrap").innerHTML = HAIDER_POS.renderBarcodeSVG("HFF-" + orderId + "-" + total);
+      document.getElementById("bcAmount").textContent = HAIDER_POS.formatRs(total);
+      document.getElementById("bcConfirmBtn").onclick = () => {
+        markPaid(orderId, "Online Barcode");
+        document.getElementById("barcodeModal").classList.remove("open");
+      };
+      document.getElementById("barcodeModal").classList.add("open");
+    }
+
+    document.getElementById("addMenuForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      HAIDER_POS.addMenuItem({
+        name: document.getElementById("mName").value,
+        category: document.getElementById("mCat").value,
+        price: document.getElementById("mPrice").value
+      });
+      e.target.reset();
+      renderAll();
+    });
+
+    function exportCSV() {
+      const state = HAIDER_POS.loadState();
+      const csv = ["OrderID,Customer,Email,Type,Total,Status,PaymentStatus,PaymentMethod"]
+        .concat(state.orders.map(o => `${o.id},"${o.customerName}","${o.customerEmail}",${o.type},${o.total},${o.status},${o.paymentStatus},${o.paymentMethod}`))
+        .join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "haider-orders.csv";
+      a.click();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chef Portal (KDS) — Haider Fast Food &amp; BBQ</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="portal-styles.css" />
+</head>
+<body>
+  <div class="portal-hub-bar">
+    <div class="portal-hub-links">
+      <a href="index.html">Website</a>
+      <a href="customer.html">Customer Portal</a>
+      <a href="superadmin.html">Superadmin</a>
+      <a href="waiter.html">Waiter</a>
+      <a href="chef.html" class="active">Chef (KDS)</a>
+      <a href="cashier.html">Cashier</a>
+    </div>
+    <div class="live-clock-pill" id="liveClock">--:--:--</div>
+  </div>
+
+  <div class="staff-layout">
+    <aside class="staff-sidebar">
+      <a href="index.html" class="staff-brand" style="text-decoration:none; color:inherit;">
+        <img src="assets/logo.png" alt="Logo" />
+        <div><strong>CHEF KDS</strong><span>Kitchen Display</span></div>
+      </a>
+      <button class="nav-tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-tab-btn" onclick="switchTab('kitchen', this)">Kitchen Screen</button>
+      <button class="nav-tab-btn" style="margin-top:auto; color:#ef4444;" onclick="HAIDER_POS.logoutStaff()">Sign Out</button>
+    </aside>
+
+    <main class="staff-main">
+      <section id="tab-dashboard">
+        <div class="section-header"><h1>Chef Dashboard</h1><button class="btn btn-gold" onclick="render()">↻ Refresh</button></div>
+        <div class="kpi-grid" id="chefKpi"></div>
+      </section>
+
+      <section id="tab-kitchen" style="display:none;">
+        <div class="section-header"><h1>Live Kitchen Screen</h1></div>
+        <div class="kds-grid" id="chefKds"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="menu-data.js"></script>
+  <script src="portal-core.js"></script>
+  <script>
+    HAIDER_POS.requireStaffAuth("chef");
+    HAIDER_POS.startLiveClock("liveClock");
+    function switchTab(tab, btn) {
+      document.querySelectorAll("main > section").forEach(s => s.style.display = "none");
+      document.getElementById("tab-" + tab).style.display = "block";
+      document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+    function setStatus(id, status) { HAIDER_POS.updateOrder(id, { status }); render(); }
+    function render() {
+      const state = HAIDER_POS.loadState();
+      const pending = state.orders.filter(o => o.status === "Pending").length;
+      const prep = state.orders.filter(o => o.status === "Preparing").length;
+      const ready = state.orders.filter(o => o.status === "Ready").length;
+      document.getElementById("chefKpi").innerHTML = `
+        <div class="kpi-card"><div class="label">Pending Orders</div><div class="value">${pending}</div></div>
+        <div class="kpi-card"><div class="label">Preparing Now</div><div class="value">${prep}</div></div>
+        <div class="kpi-card"><div class="label">Ready for Pickup</div><div class="value">${ready}</div></div>
+      `;
+      document.getElementById("chefKds").innerHTML = state.orders.map(o => `
+        <div class="kds-card status-${o.status}">
+          <div class="kds-top"><strong>${o.id} (${o.table || o.type})</strong><span class="badge badge-${o.status}">${o.status}</span></div>
+          <ul class="kds-items">${o.items.map(i => `<li><span><strong>${i.qty}x</strong> ${i.name}</span></li>`).join("")}</ul>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-blue" onclick="setStatus('${o.id}','Preparing')">Start Preparing</button>
+            <button class="btn btn-sm btn-green" onclick="setStatus('${o.id}','Ready')">Mark Ready</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    render();
+  </script>
+</body>
+</html>

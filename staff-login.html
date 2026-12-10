@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Login — Haider Fast Food &amp; BBQ</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="portal-styles.css" />
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; background: #f8fafc; }
+    .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-hub-bar">
+    <div class="portal-hub-links">
+      <a href="index.html">Website</a>
+      <a href="customer.html">Customer Portal</a>
+      <a href="staff-login.html" class="active">Staff Login</a>
+    </div>
+    <div class="live-clock-pill" id="liveClock">--:--:--</div>
+  </div>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:inherit; margin-bottom:20px;">
+        <img src="assets/logo.png" alt="Haider Logo" style="width:48px; height:48px; border-radius:12px; object-fit:cover;" />
+        <div>
+          <strong style="font-family:var(--font-display); font-size:20px; display:block;">HAIDER FAST FOOD</strong>
+          <span style="font-size:12px; color:#64748b;">Staff Portal Access • Karachi</span>
+        </div>
+      </a>
+
+      <h1 style="font-family:var(--font-display); font-size:22px; margin-bottom:6px;">Staff Sign In</h1>
+      <p style="font-size:13px; color:#64748b; margin-bottom:18px;">Select your role and enter your credentials to access the portal.</p>
+
+      <form id="staffLoginForm" style="display:grid; gap:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Portal Role</label>
+          <select id="roleSelect" class="input">
+            <option value="superadmin">Superadmin</option>
+            <option value="waiter">Waiter</option>
+            <option value="chef">Chef (KDS)</option>
+            <option value="cashier">Cashier</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Username</label>
+          <input type="text" id="staffUser" class="input" placeholder="e.g. admin, waiter, chef, cashier" required />
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Password</label>
+          <input type="password" id="staffPass" class="input" placeholder="Enter password (default: 1234)" required />
+        </div>
+        <div id="loginError" style="color:#ef4444; font-size:13px; font-weight:600; display:none;">Invalid username or password.</div>
+        <button type="submit" class="btn btn-gold" style="padding:12px; font-size:15px;">Sign In</button>
+      </form>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:12px; color:#64748b;">
+        <strong>Demo Credentials:</strong><br>
+        Username: <code>admin</code> / <code>waiter</code> / <code>chef</code> / <code>cashier</code> • Password: <code>1234</code>
+      </div>
+    </div>
+  </div>
+
+  <script src="menu-data.js"></script>
+  <script src="portal-core.js"></script>
+  <script>
+    HAIDER_POS.startLiveClock("liveClock");
+    const params = new URLSearchParams(window.location.search);
+    const targetRole = params.get("role");
+    if (targetRole) {
+      document.getElementById("roleSelect").value = targetRole;
+      document.getElementById("staffUser").value = targetRole === "superadmin" ? "admin" : targetRole;
+    }
+
+    const USERS = {
+      superadmin: { user: "admin", pass: "1234", page: "superadmin.html" },
+      waiter: { user: "waiter", pass: "1234", page: "waiter.html" },
+      chef: { user: "chef", pass: "1234", page: "chef.html" },
+      cashier: { user: "cashier", pass: "1234", page: "cashier.html" }
+    };
+
+    document.getElementById("staffLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("roleSelect").value;
+      const u = document.getElementById("staffUser").value.trim().toLowerCase();
+      const p = document.getElementById("staffPass").value;
+      const cfg = USERS[role];
+      if (cfg && u === cfg.user && p === cfg.pass) {
+        localStorage.setItem("HAIDER_STAFF_SESSION", JSON.stringify({ role, user: u, loginAt: Date.now() }));
+        window.location.href = cfg.page;
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cashier Portal — Haider Fast Food &amp; BBQ</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="portal-styles.css" />
+</head>
+<body>
+  <div class="portal-hub-bar">
+    <div class="portal-hub-links">
+      <a href="index.html">Website</a>
+      <a href="customer.html">Customer Portal</a>
+      <a href="superadmin.html">Superadmin</a>
+      <a href="waiter.html">Waiter</a>
+      <a href="chef.html">Chef (KDS)</a>
+      <a href="cashier.html" class="active">Cashier</a>
+    </div>
+    <div class="live-clock-pill" id="liveClock">--:--:--</div>
+  </div>
+
+  <div class="staff-layout">
+    <aside class="staff-sidebar">
+      <a href="index.html" class="staff-brand" style="text-decoration:none; color:inherit;">
+        <img src="assets/logo.png" alt="Logo" />
+        <div><strong>CASHIER</strong><span>Bills &amp; Payments</span></div>
+      </a>
+      <button class="nav-tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-tab-btn" onclick="switchTab('bills', this)">Bills &amp; Pay</button>
+      <button class="nav-tab-btn" onclick="switchTab('delivery', this)">Delivery Orders</button>
+      <button class="nav-tab-btn" onclick="switchTab('menu', this)">Menu</button>
+      <button class="nav-tab-btn" style="margin-top:auto; color:#ef4444;" onclick="HAIDER_POS.logoutStaff()">Sign Out</button>
+    </aside>
+
+    <main class="staff-main">
+      <section id="tab-dashboard">
+        <div class="section-header"><h1>Cashier Dashboard</h1></div>
+        <div class="kpi-grid" id="cashierKpi"></div>
+      </section>
+
+      <section id="tab-bills" style="display:none;">
+        <div class="section-header"><h1>Bills &amp; Pay (Online Barcode &amp; Card Options)</h1></div>
+        <div class="kds-grid" id="cashierBills"></div>
+      </section>
+
+      <section id="tab-delivery" style="display:none;">
+        <div class="section-header"><h1>Delivery Orders</h1></div>
+        <div class="kds-grid" id="cashierDelivery"></div>
+      </section>
+
+      <section id="tab-menu" style="display:none;">
+        <div class="section-header"><h1>Menu Price Lookup</h1></div>
+        <div class="panel-box table-wrap"><table class="data-table" id="cashierMenuTable"></table></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PAYMENT MODAL (BARCODE + CARD OPTIONS) -->
+  <div class="modal-backdrop dark-modal" id="payModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="payTitle">Settle Bill</h3>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('payModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="payAmount" style="font-size:22px; font-weight:800; color:var(--gold-light); margin-bottom:14px;"></div>
+
+      <div style="background:var(--bg-panel); padding:14px; border-radius:12px; margin-bottom:14px;">
+        <strong style="display:block; margin-bottom:8px;">Option 1: Online Payment Barcode (Easypaisa / JazzCash / Raast)</strong>
+        <div id="payBarcodeWrap" style="margin-bottom:10px;"></div>
+        <button class="btn btn-gold" style="width:100%;" id="btnPayBarcode">✓ Confirm Online Barcode Payment</button>
+      </div>
+
+      <div style="background:var(--bg-panel); padding:14px; border-radius:12px; margin-bottom:14px;">
+        <strong style="display:block; margin-bottom:8px;">Option 2: Card Payment (Visa / Mastercard / Debit)</strong>
+        <div style="display:grid; gap:8px;">
+          <select id="cardType" class="input">
+            <option value="Visa Card">Visa Credit / Debit</option>
+            <option value="Mastercard">Mastercard</option>
+            <option value="UnionPay / PayPak">UnionPay / PayPak</option>
+          </select>
+          <input type="text" id="cardLast4" class="input" placeholder="Last 4 digits (e.g. 4242)" maxlength="4" />
+          <button class="btn btn-blue" style="width:100%;" id="btnPayCard">✓ Process Card Payment</button>
+        </div>
+      </div>
+
+      <button class="btn btn-green" style="width:100%;" id="btnPayCash">Option 3: Mark Paid by Cash</button>
+    </div>
+  </div>
+
+  <script src="menu-data.js"></script>
+  <script src="portal-core.js"></script>
+  <script>
+    HAIDER_POS.requireStaffAuth("cashier");
+    HAIDER_POS.startLiveClock("liveClock");
+    function switchTab(tab, btn) {
+      document.querySelectorAll("main > section").forEach(s => s.style.display = "none");
+      document.getElementById("tab-" + tab).style.display = "block";
+      document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+    function render() {
+      const state = HAIDER_POS.loadState();
+      const paid = state.orders.filter(o => o.paymentStatus === "Paid").reduce((s, o) => s + o.total, 0);
+      const unpaid = state.orders.filter(o => o.paymentStatus === "Unpaid").length;
+      document.getElementById("cashierKpi").innerHTML = `
+        <div class="kpi-card"><div class="label">Collected Today</div><div class="value">${HAIDER_POS.formatRs(paid)}</div></div>
+        <div class="kpi-card"><div class="label">Unpaid Bills</div><div class="value">${unpaid}</div></div>
+        <div class="kpi-card"><div class="label">Total Orders</div><div class="value">${state.orders.length}</div></div>
+      `;
+      document.getElementById("cashierBills").innerHTML = state.orders.map(o => `
+        <div class="kds-card">
+          <div class="kds-top"><strong>${o.id} • ${o.customerName}</strong><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span></div>
+          <div style="font-size:13px; color:var(--text-muted);">${o.type}${o.table ? " (" + o.table + ")" : ""} • ${o.paymentMethod}</div>
+          <div style="font-size:20px; font-weight:800; color:var(--gold-light);">${HAIDER_POS.formatRs(o.total)}</div>
+          <button class="btn btn-sm btn-gold" onclick="openPayModal('${o.id}', ${o.total})">Pay / Barcode / Card</button>
+        </div>
+      `).join("");
+      document.getElementById("cashierDelivery").innerHTML = state.orders.filter(o => o.type === "Delivery").map(o => `
+        <div class="kds-card">
+          <div class="kds-top"><strong>${o.id} • ${o.customerName}</strong><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span></div>
+          <div style="font-size:13px; color:var(--text-muted);">${o.deliveryLocation}</div>
+          <div style="font-weight:700; color:var(--gold-light);">${HAIDER_POS.formatRs(o.total)}</div>
+        </div>
+      `).join("");
+      document.getElementById("cashierMenuTable").innerHTML = `<thead><tr><th>Item</th><th>Category</th><th>Price</th></tr></thead><tbody>` +
+        state.menu.slice(0, 40).map(m => `<tr><td><strong>${m.name}</strong></td><td>${m.category}</td><td>${HAIDER_POS.formatRs(m.price)}</td></tr>`).join("") + `</tbody>`;
+    }
+    function openPayModal(id, total) {
+      document.getElementById("payTitle").textContent = "Settle Bill — " + id;
+      document.getElementById("payAmount").textContent = HAIDER_POS.formatRs(total);
+      document.getElementById("payBarcodeWrap").innerHTML = HAIDER_POS.renderBarcodeSVG("HFF-" + id + "-" + total);
+      document.getElementById("btnPayBarcode").onclick = () => settle(id, "Online Barcode");
+      document.getElementById("btnPayCard").onclick = () => {
+        const card = document.getElementById("cardType").value;
+        const last4 = document.getElementById("cardLast4").value || "XXXX";
+        settle(id, card + " (*" + last4 + ")");
+      };
+      document.getElementById("btnPayCash").onclick = () => settle(id, "Cash");
+      document.getElementById("payModal").classList.add("open");
+    }
+    function settle(id, method) {
+      HAIDER_POS.updateOrder(id, { paymentStatus: "Paid", paymentMethod: method });
+      document.getElementById("payModal").classList.remove("open");
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>

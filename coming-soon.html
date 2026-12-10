@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming Soon: Pizza &amp; Momos — Haider Fast Food &amp; BBQ | Malir #15, Karachi</title>
+  <meta
+    name="description"
+    content="Pizza &amp; Momos Coming Soon in Haider Fast Food &amp; BBQ! Order newly introduced Steam Momos (450), Pan Fried Momos (500), and Cheese Momos (550) — 6 Pieces Per Serving."
+  />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Utility Ribbon -->
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <div class="ribbon-pill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Open Daily 6:30 PM – 3:30 AM • Midnight Deals Live</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+        <span>Free Delivery: <a href="tel:03356266444" style="color:var(--yellow-electric); font-weight:700;">0335-6266-444</a> / <a href="tel:03106266444" style="color:var(--yellow-electric); font-weight:700;">0310-6266-444</a></span>
+        <span style="color:var(--gold-light);">D-2, Gulistan-e-Rafi Malir # 15, Karachi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/logo.png" alt="Haider Fast Food & BBQ Logo" class="brand-logo" />
+        <div class="brand-text">
+          <strong>HAIDER</strong>
+          <span>Fast Food &amp; BBQ</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Full Menu</a>
+        <a href="deals.html">Deals &amp; Midnight</a>
+        <a href="coming-soon.html">Coming Soon <span class="nav-pill-badge">New</span></a>
+        <a href="rooftop.html">Rooftop &amp; Events</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="cart-btn" id="openCartBtn" aria-label="Open Order Tray">
+          <span>Order Tray</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Royal Page Hero -->
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div>
+          <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>›</span>
+            <span style="color:var(--yellow-electric);">Coming Soon</span>
+          </div>
+          <span class="eyebrow">Coming Soon • New Royal Additions</span>
+          <h1>Pizza &amp; Momos <span class="gold-text">Coming Soon</span></h1>
+          <p class="page-hero-lead">
+            Get ready for oven-fresh signature Pizzas coming soon to Haider Fast Food &amp; BBQ — and enjoy our newly introduced steaming hot Momos available right now!
+          </p>
+        </div>
+
+        <div class="royal-crest-card">
+          <img src="assets/logo.png" alt="Haider Fast Food & BBQ Logo" />
+          <div>
+            <strong style="display:block; color:var(--yellow-electric); font-size:0.95rem;">Haider Fast Food &amp; BBQ</strong>
+            <span style="font-size:0.82rem; color:var(--text-muted);">Momos Live • Pizza Coming Soon</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Posters Showcase -->
+    <section class="section-pad coming-soon-section">
+      <div class="container">
+        <div class="coming-soon-posters reveal">
+          <article class="poster-card" data-lightbox-src="assets/pizza-momos-coming-soon.jpg" data-lightbox-caption="Pizza and Momos Coming Soon in Haider Fast Food">
+            <span class="poster-badge">Coming Soon</span>
+            <img src="assets/pizza-momos-coming-soon.jpg" alt="Pizza and Momos Coming Soon in Haider Fast Food" />
+            <div class="poster-footer">
+              <div>
+                <strong>Pizza &amp; Momos — Coming Soon in Haider Fast Food</strong>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin-top:3px;">Stay tuned for the grand Pizza &amp; Momos rooftop launch</p>
+              </div>
+              <span>Zoom ↗</span>
+            </div>
+          </article>
+
+          <article class="poster-card" data-lightbox-src="assets/momos-introduced.jpg" data-lightbox-caption="Haider Fast Food Now Introduced Momos — Steam 450, Pan Fried 500, Cheese 550 (6 Pieces Per Serving)">
+            <span class="poster-badge is-live">Now Introduced</span>
+            <img src="assets/momos-introduced.jpg" alt="Haider Fast Food Now Introduced Momos: Steam Momos 450, Pan Fried Momos 500, Cheese Momos 550" />
+            <div class="poster-footer">
+              <div>
+                <strong>Now Introduced: Momos (6 Pieces Per Serving)</strong>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin-top:3px;">Steam Momos 450/- • Pan Fried 500/- • Cheese Momos 550/-</p>
+              </div>
+              <span>Zoom ↗</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Momos Orderable Cards -->
+        <div class="section-header reveal" style="margin-top:24px;">
+          <div>
+            <span class="eyebrow">Order Now • 6 Pieces Per Serving</span>
+            <h2 class="section-title">Newly Introduced <span class="gold-text">Momos</span></h2>
+          </div>
+          <p class="section-subtitle">
+            Freshly hand-pleated dumplings served steaming hot with our fiery red garlic chili sauce on the rooftop or via Free Home Delivery.
+          </p>
+        </div>
+
+        <div class="momos-grid" id="momosTrioGrid"></div>
+      </div>
+    </section>
+
+    <!-- Upcoming Pizza Teasers (Coming Soon) -->
+    <section class="section-pad">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="eyebrow">In Preparation • Coming Soon</span>
+            <h2 class="section-title">Signature Pizzas <span class="gold-text">Coming Soon</span></h2>
+          </div>
+          <p class="section-subtitle">
+            Our royal stone-baked Pizza range is currently in final tasting and will soon join the Haider Fast Food &amp; BBQ menu.
+          </p>
+        </div>
+
+        <div class="pizza-teaser-grid" id="pizzaTeaserGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIP Launch Notification Form -->
+    <section class="section-pad" id="notifyFormCard" style="background: rgba(235, 233, 227, 0.55); border-top: 1px solid var(--border-gold);">
+      <div class="container">
+        <div class="booking-grid reveal">
+          <div class="rooftop-info-card">
+            <div>
+              <span class="eyebrow">First-Bite VIP List</span>
+              <h2 class="section-title" style="font-size:clamp(1.75rem, 3vw, 2.4rem); margin-bottom:12px;">
+                Be First to Taste <span class="gold-text">Haider Pizza</span>
+              </h2>
+              <p style="color:var(--text-muted); font-size:0.94rem; margin-bottom:20px;">
+                Join our WhatsApp launch list and get instant updates as soon as Pizza flavors go live — plus early-bird rooftop launch offers!
+              </p>
+              <div class="feature-list">
+                <div class="feature-item">
+                  <div class="feature-icon">★</div>
+                  <div>
+                    <h4>Coming Soon: Full Pizza Menu</h4>
+                    <p>Wood-fired style crusts topped with Haider's signature charcoal BBQ &amp; melted cheese.</p>
+                  </div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">◈</div>
+                  <div>
+                    <h4>Available Now: Momos Trio</h4>
+                    <p>Order Steam, Pan Fried, or Cheese Momos tonight until 3:30 AM.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; padding-top:14px; border-top:1px solid var(--border-gold);">
+              <a href="menu.html" class="btn btn-outline">Browse Full Menu</a>
+              <a href="deals.html" class="btn btn-ghost">See Midnight Deals</a>
+            </div>
+          </div>
+
+          <div class="booking-form-card">
+            <h3>Pizza Launch — Notify Me</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">
+              Leave your name and flavor choice to receive our WhatsApp launch announcement.
+            </p>
+            <form id="comingSoonNotifyForm">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="csName">Your Name</label>
+                  <input type="text" id="csName" required placeholder="e.g. Hamza Khan" />
+                </div>
+                <div class="form-field">
+                  <label for="csPhone">WhatsApp Number</label>
+                  <input type="tel" id="csPhone" required placeholder="03XX-XXXXXXX" />
+                </div>
+                <div class="form-field full">
+                  <label for="csInterest">Most Excited For</label>
+                  <select id="csInterest">
+                    <option value="Pizza & Momos Launch">Pizza &amp; Momos Launch</option>
+                    <option value="Haider Royal BBQ Pizza">Haider Royal BBQ Pizza</option>
+                    <option value="Peri-Peri & Zinger Crunch Pizza">Peri-Peri &amp; Zinger Crunch Pizza</option>
+                    <option value="Crown Cheese & Pepperoni">Crown Cheese &amp; Pepperoni</option>
+                    <option value="Tandoori Bihari Crown Pizza">Tandoori Bihari Crown Pizza</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:18px;">
+                Notify Me on Launch
+              </button>
+              <div id="csConfirmation" class="booking-confirmation"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="brand-link" style="margin-bottom:14px;">
+            <img src="assets/logo.png" alt="Haider Fast Food & BBQ Logo" class="brand-logo" />
+            <div class="brand-text">
+              <strong>HAIDER</strong>
+              <span>Fast Food &amp; BBQ</span>
+            </div>
+          </a>
+          <p style="font-size:0.88rem; color:var(--text-muted); max-width:300px;">
+            Haider's Rooftop Dine-In — serving Karachi's favorite charcoal BBQ, sizzling Karhai, Handi, Burgers, Momos &amp; Chinese cuisine until 3:30 AM.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Explore Pages</h4>
+          <ul class="footer-list">
+            <li><a href="index.html">Royal Home</a></li>
+            <li><a href="menu.html">Full Digital Menu</a></li>
+            <li><a href="deals.html">Combos &amp; Midnight Deals</a></li>
+            <li><a href="coming-soon.html">Pizza &amp; Momos (Coming Soon)</a></li>
+            <li><a href="rooftop.html">Rooftop Gallery &amp; Booking</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Location &amp; Hotline</h4>
+          <ul class="footer-list">
+            <li>D-2, Gulistan-e-Rafi Malir # 15, Karachi.</li>
+            <li style="color:var(--yellow-electric); font-weight:700;">6:30 PM to 3:30 AM (Mon – Sun)</li>
+            <li><a href="tel:03356266444">0335-6266-444</a> / <a href="tel:03106266444">0310-6266-444</a></li>
+            <li><a href="https://wa.me/923356266444" target="_blank" rel="noopener noreferrer">WhatsApp Order Desk</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Partners &amp; Payments</h4>
+          <p style="font-size:0.86rem; color:var(--text-muted);">Available on delivery &amp; payment platforms:</p>
+          <div class="partner-badges">
+            <span class="partner-badge">Foodpanda</span>
+            <span class="partner-badge">Golootlo</span>
+            <span class="partner-badge">Easypaisa</span>
+            <span class="partner-badge">Debit / Credit Cards</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© Haider Fast Food &amp; BBQ — D-2, Gulistan-e-Rafi Malir # 15, Karachi.</span>
+        <span>*Menu Rates Valid from 15 Feb 2025</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Order Cart Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Order Tray">
+    <div class="cart-head">
+      <h3>Your Order Tray</h3>
+      <button type="button" class="close-btn" id="closeCartBtn" aria-label="Close Order Tray">✕</button>
+    </div>
+
+    <div class="cart-body" id="cartItemsList"></div>
+
+    <div class="cart-foot">
+      <div class="form-grid" style="margin-top:0; gap:10px;">
+        <div class="form-field">
+          <label for="orderMode">Order Type</label>
+          <select id="orderMode">
+            <option value="Free Delivery">Free Delivery</option>
+            <option value="Rooftop Dine-In">Rooftop Dine-In</option>
+            <option value="Takeaway">Takeaway</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="orderCustomerName">Your Name</label>
+          <input type="text" id="orderCustomerName" placeholder="Name" />
+        </div>
+        <div class="form-field full">
+          <label for="orderAddress">Delivery Address / Note</label>
+          <input type="text" id="orderAddress" placeholder="House / Street in Malir or special note" />
+        </div>
+      </div>
+
+      <div class="cart-total-row">
+        <span>Estimated Total</span>
+        <span id="cartTotal">Rs. 0/-</span>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-ghost" id="clearCartBtn" style="padding:11px 16px;">Clear</button>
+        <button type="button" class="btn btn-primary" id="whatsappOrderBtn" style="flex:1;">
+          Send Order via WhatsApp
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image Preview">
+    <div class="lightbox-inner">
+      <button type="button" class="close-btn" id="closeLightbox" aria-label="Close Preview" style="justify-self:end;">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

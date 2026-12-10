@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Haider Fast Food &amp; BBQ</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="portal-styles.css" />
+</head>
+<body class="customer-theme">
+  <!-- Portal Switcher & Live Clock -->
+  <div class="portal-hub-bar">
+    <div class="portal-hub-links">
+      <a href="index.html">Website</a>
+      <a href="customer.html" class="active">Customer Portal</a>
+      <a href="superadmin.html">Superadmin</a>
+      <a href="waiter.html">Waiter</a>
+      <a href="chef.html">Chef (KDS)</a>
+      <a href="cashier.html">Cashier</a>
+    </div>
+    <div class="live-clock-pill" id="liveClock">--:--:--</div>
+  </div>
+
+  <!-- Customer Header -->
+  <header class="cust-header">
+    <div class="cust-header-inner">
+      <a href="index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+        <img src="assets/logo.png" alt="Haider Logo" style="width:42px; height:42px; border-radius:10px; object-fit:cover;" />
+        <div>
+          <strong style="font-family:var(--font-display); font-size:18px; display:block;">HAIDER FAST FOOD</strong>
+          <span id="headerLocationLabel" style="font-size:12px; color:#6b7280; cursor:pointer;" onclick="event.preventDefault(); openLocationModal();">Karachi • Select Area</span>
+        </div>
+      </a>
+
+      <div class="cust-search">
+        <input type="text" id="searchInput" style="padding-left:16px;" placeholder="Search burgers, momos, karhai, deals..." />
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-outline" style="color:#111; border-color:#d1d5db;" onclick="openSection('menu')">Menu &amp; Deals</button>
+        <button class="btn btn-outline" style="color:#111; border-color:#d1d5db;" onclick="openSection('orders')">My Orders</button>
+        <button class="btn btn-outline" style="color:#111; border-color:#d1d5db;" onclick="openSection('feedback')">Feedback</button>
+        <button class="btn btn-outline" style="color:#111; border-color:#d1d5db;" id="authBtn" onclick="openAuthModal()">Login / Register</button>
+        <button class="btn" style="background:#111827; color:#fff;" onclick="openCartModal()">Cart (<span id="cartBadge">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cust-container">
+    <!-- SECTION: MENU & DEALS -->
+    <div id="sec-menu">
+      <!-- New Arrivals Auto-Swapping Slideshow -->
+      <section class="hero-slideshow" id="newArrivalsSlideshow">
+        <div class="slide-item active">
+          <div>
+            <div class="slide-kicker">NEW ARRIVAL • GOOD THING IT'S REAL</div>
+            <div class="slide-title">STEAM &amp; CHEESE MOMOS</div>
+            <p style="margin-bottom:14px; font-weight:600; opacity:0.95;">6 Pieces Per Serving • Freshly hand-pleated with fiery chili garlic dip</p>
+            <div class="slide-prices">
+              <div><small style="display:block;font-size:12px;color:#111;">STEAM</small>Rs. 450</div>
+              <div><small style="display:block;font-size:12px;color:#111;">CHEESE</small>Rs. 550</div>
+            </div>
+          </div>
+          <div class="slide-img-wrap">
+            <img src="assets/momos-introduced.jpg" alt="Momos New Arrival" />
+          </div>
+        </div>
+
+        <div class="slide-item">
+          <div>
+            <div class="slide-kicker">LAUNCHING SOON • ROYAL ROOFTOP</div>
+            <div class="slide-title">HAIDER ROYAL PIZZA</div>
+            <p style="margin-bottom:14px; font-weight:600; opacity:0.95;">Charcoal BBQ Tikka, Zinger Crunch &amp; Crown Cheese — Coming Soon!</p>
+            <div class="slide-prices">
+              <div><small style="display:block;font-size:12px;color:#111;">PRE-ORDER</small>Rs. 990</div>
+              <div><small style="display:block;font-size:12px;color:#111;">LARGE</small>Rs. 1,490</div>
+            </div>
+          </div>
+          <div class="slide-img-wrap">
+            <img src="assets/pizza-momos-coming-soon.jpg" alt="Pizza Coming Soon" />
+          </div>
+        </div>
+
+        <div class="slide-item">
+          <div>
+            <div class="slide-kicker">1:00 AM – 3:30 AM • MIDNIGHT SPECIAL</div>
+            <div class="slide-title">MIDNIGHT ZINGER DEAL</div>
+            <p style="margin-bottom:14px; font-weight:600; opacity:0.95;">Crispy Jumbo Zinger + Fries + Drink — Late-night rooftop favorite</p>
+            <div class="slide-prices">
+              <div><small style="display:block;font-size:12px;color:#111;">DEAL</small>Rs. 650</div>
+            </div>
+          </div>
+          <div class="slide-img-wrap">
+            <img src="assets/food/zinger.jpg" alt="Midnight Zinger" />
+          </div>
+        </div>
+
+        <button class="slide-arrow prev" onclick="moveSlide(-1)">‹</button>
+        <button class="slide-arrow next" onclick="moveSlide(1)">›</button>
+        <div class="slide-dots" id="slideDots">
+          <button class="slide-dot active" onclick="goSlide(0)"></button>
+          <button class="slide-dot" onclick="goSlide(1)"></button>
+          <button class="slide-dot" onclick="goSlide(2)"></button>
+        </div>
+      </section>
+
+      <!-- Category Pills -->
+      <div class="cat-pills" id="catPills"></div>
+
+      <!-- Popular / Filtered Heading -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div>
+          <h2 style="font-family:var(--font-display); font-size:24px; font-weight:800;">Popular Items &amp; Full Menu</h2>
+          <p style="font-size:13px; color:#6b7280;">Most ordered right now • Click + to add to cart</p>
+        </div>
+        <span id="itemCountLabel" style="font-size:13px; font-weight:700; color:#6b7280;"></span>
+      </div>
+
+      <!-- Menu & Deals Grid -->
+      <div class="cust-menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- SECTION: MY ORDERS -->
+    <div id="sec-orders" style="display:none;">
+      <h2 style="font-family:var(--font-display); font-size:24px; margin-bottom:16px;">My Orders</h2>
+      <div id="myOrdersList" style="display:grid; gap:14px;"></div>
+    </div>
+
+    <!-- SECTION: FEEDBACK -->
+    <div id="sec-feedback" style="display:none;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:24px;">
+        <div style="background:#fff; padding:24px; border-radius:18px; border:1px solid #e5e7eb;">
+          <h2 style="font-family:var(--font-display); margin-bottom:12px;">Leave Feedback</h2>
+          <form id="feedbackForm" style="display:grid; gap:12px;">
+            <input type="text" id="fbName" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Your Name" required />
+            <input type="email" id="fbEmail" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Your Gmail (e.g. name@gmail.com)" required />
+            <select id="fbRating" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;">
+              <option value="5">5 / 5 — Excellent</option>
+              <option value="4">4 / 5 — Very Good</option>
+              <option value="3">3 / 5 — Good</option>
+              <option value="2">2 / 5 — Fair</option>
+              <option value="1">1 / 5 — Needs Improvement</option>
+            </select>
+            <textarea id="fbComment" rows="3" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Tell us about your food or delivery..." required></textarea>
+            <button type="submit" class="btn btn-gold">Submit Feedback</button>
+          </form>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-display); margin-bottom:12px;">Recent Customer Reviews</h3>
+          <div id="feedbackList" style="display:grid; gap:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: LOCATION SELECTION (KARACHI EXCLUSIVE) -->
+  <div class="modal-backdrop" id="locationModal">
+    <div class="modal-card" style="padding:0; overflow:hidden; max-width:440px;">
+      <div style="background:#000; padding:20px; text-align:center;">
+        <img src="assets/logo.png" alt="Haider Fast Food" style="width:64px; height:64px; border-radius:14px; object-fit:cover; margin:0 auto;" />
+      </div>
+      <div style="padding:22px; text-align:center;">
+        <p style="font-weight:700; color:#4b5563; margin-bottom:12px;">Please select your location</p>
+        <button type="button" class="btn btn-outline" style="color:#111; border:2px solid #111; border-radius:999px; margin-bottom:18px;" onclick="useCurrentLocation()">
+          ⌖ Use Current Location
+        </button>
+
+        <p style="font-weight:700; color:#4b5563; margin-bottom:10px;">Branch City (Karachi Exclusive)</p>
+        <div style="display:flex; justify-content:center; margin-bottom:18px;">
+          <div style="border:2px solid #111; border-radius:14px; padding:12px 24px; background:#fff;">
+            <strong style="font-size:15px; letter-spacing:0.02em;">KARACHI</strong>
+          </div>
+        </div>
+
+        <label style="display:block; text-align:left; font-size:13px; font-weight:700; color:#4b5563; margin-bottom:6px;">Please select your area in Karachi</label>
+        <select id="entryAreaSelect" class="input" style="background:#fff; color:#111; border:1px solid #d1d5db; margin-bottom:16px;">
+          <option value="Malir #15 (Gulistan-e-Rafi)">Malir #15 (Gulistan-e-Rafi)</option>
+          <option value="Malir Cantt">Malir Cantt</option>
+          <option value="Model Colony">Model Colony</option>
+          <option value="Shah Faisal Colony">Shah Faisal Colony</option>
+          <option value="Saudabad / Khokhrapar">Saudabad / Khokhrapar</option>
+          <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+          <option value="Gulistan-e-Johar">Gulistan-e-Johar</option>
+        </select>
+
+        <button type="button" class="btn" style="width:100%; background:#000; color:#fff; padding:13px; border-radius:12px; font-size:15px;" onclick="confirmLocation()">Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTER / LOGIN WITH GMAIL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-display); font-size:20px;">Customer Register / Login</h3>
+        <button class="btn btn-sm btn-outline" style="color:#111; border-color:#d1d5db;" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:#6b7280; margin-bottom:14px;">Enter your Gmail address so we can send your order confirmation directly to your inbox.</p>
+      <form id="authForm" style="display:grid; gap:12px;">
+        <input type="text" id="custName" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Full Name" required />
+        <input type="email" id="custEmail" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Gmail Address (e.g. ali@gmail.com)" required />
+        <input type="tel" id="custPhone" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="Phone (03XX-XXXXXXX)" required />
+        <button type="submit" class="btn btn-gold" style="padding:12px;">Save &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CART & DELIVERY LOCATION -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-display); font-size:20px;">Your Cart &amp; Delivery</h3>
+        <button class="btn btn-sm btn-outline" style="color:#111; border-color:#d1d5db;" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItemsWrap" style="display:grid; gap:10px; margin-bottom:16px;"></div>
+      <div style="border-top:1px solid #e5e7eb; padding-top:12px; margin-bottom:14px; display:flex; justify-content:space-between; font-weight:800; font-size:17px;">
+        <span>Total (Free Delivery):</span>
+        <span id="cartTotalText">Rs. 0</span>
+      </div>
+      <form id="checkoutForm" style="display:grid; gap:10px;">
+        <label style="font-size:12px; font-weight:700; color:#374151;">Delivery Location (Karachi)</label>
+        <select id="delArea" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;">
+          <option value="Gulistan-e-Rafi Malir #15">Gulistan-e-Rafi Malir #15</option>
+          <option value="Malir Cantt">Malir Cantt</option>
+          <option value="Model Colony">Model Colony</option>
+          <option value="Shah Faisal Colony">Shah Faisal Colony</option>
+          <option value="Saudabad / Khokhrapar">Saudabad / Khokhrapar</option>
+        </select>
+        <input type="text" id="delAddress" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;" placeholder="House / Flat #, Street, Landmark" required />
+        <select id="payMethod" class="input" style="background:#f9fafb; color:#111; border-color:#d1d5db;">
+          <option value="COD">Cash on Delivery (COD)</option>
+          <option value="Online Barcode">Online Payment (Barcode / Easypaisa / Raast)</option>
+          <option value="Card">Debit / Credit Card</option>
+        </select>
+        <button type="submit" class="btn btn-gold" style="padding:12px; font-size:15px;">Place Order &amp; Send Gmail Confirmation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GMAIL CONFIRMATION SENT -->
+  <div class="modal-backdrop" id="gmailModal">
+    <div class="modal-card">
+      <div style="text-align:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-display); font-size:22px; color:#059669;">Order Placed &amp; Gmail Sent</h3>
+        <p id="gmailToText" style="font-size:13px; color:#6b7280; margin-top:4px;"></p>
+      </div>
+      <div id="gmailPreviewBox" style="background:#f3f4f6; border-radius:12px; padding:14px; font-size:13px; line-height:1.5; margin-bottom:16px;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="gmailComposeLink" href="#" target="_blank" class="btn btn-blue" style="flex:1;">Open in Gmail</a>
+        <button class="btn btn-gold" style="flex:1;" onclick="closeModal('gmailModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="menu-data.js"></script>
+  <script src="portal-core.js"></script>
+  <script>
+    HAIDER_POS.startLiveClock("liveClock");
+
+    let state = HAIDER_POS.loadState();
+    let cart = JSON.parse(localStorage.getItem("HAIDER_CUST_CART") || "[]");
+    let activeCat = "All";
+    let slideIndex = 0;
+
+    function openLocationModal() { document.getElementById("locationModal").classList.add("open"); }
+    function useCurrentLocation() {
+      document.getElementById("entryAreaSelect").value = "Malir #15 (Gulistan-e-Rafi)";
+      confirmLocation();
+    }
+    function confirmLocation() {
+      const area = document.getElementById("entryAreaSelect").value;
+      localStorage.setItem("HAIDER_SELECTED_AREA", area);
+      document.getElementById("headerLocationLabel").textContent = "Karachi • " + area;
+      if (document.getElementById("delArea")) document.getElementById("delArea").value = area;
+      closeModal("locationModal");
+    }
+    if (!localStorage.getItem("HAIDER_SELECTED_AREA")) {
+      setTimeout(openLocationModal, 250);
+    } else {
+      document.getElementById("headerLocationLabel").textContent = "Karachi • " + localStorage.getItem("HAIDER_SELECTED_AREA");
+    }
+
+    // Auto-swapping New Arrivals Slideshow
+    const slides = document.querySelectorAll("#newArrivalsSlideshow .slide-item");
+    const dots = document.querySelectorAll("#slideDots .slide-dot");
+    function showSlide(n) {
+      slideIndex = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === slideIndex));
+      dots.forEach((d, i) => d.classList.toggle("active", i === slideIndex));
+    }
+    function moveSlide(dir) { showSlide(slideIndex + dir); }
+    function goSlide(i) { showSlide(i); }
+    setInterval(() => moveSlide(1), 3500);
+
+    // Auth / Session
+    function refreshAuthUI() {
+      state = HAIDER_POS.loadState();
+      const btn = document.getElementById("authBtn");
+      if (state.customerSession) {
+        btn.textContent = state.customerSession.name + " (" + state.customerSession.email + ")";
+      } else {
+        btn.textContent = "Login / Register";
+      }
+    }
+    function openAuthModal() {
+      if (state.customerSession) {
+        document.getElementById("custName").value = state.customerSession.name;
+        document.getElementById("custEmail").value = state.customerSession.email;
+        document.getElementById("custPhone").value = state.customerSession.phone;
+      }
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.customerSession = {
+        name: document.getElementById("custName").value.trim(),
+        email: document.getElementById("custEmail").value.trim(),
+        phone: document.getElementById("custPhone").value.trim()
+      };
+      HAIDER_POS.saveState(state);
+      refreshAuthUI();
+      closeModal("authModal");
+    });
+
+    // Category Pills & Menu Grid
+    function renderCategories() {
+      const cats = ["All", "Deals & Midnight", "New Arrivals & Momos", ...new Set(state.menu.map(m => m.category))];
+      const unique = [...new Set(cats)];
+      document.getElementById("catPills").innerHTML = unique.map(c =>
+        `<button class="cat-pill ${c === activeCat ? 'active' : ''}" onclick="selectCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join("");
+    }
+    function selectCat(c) { activeCat = c; renderCategories(); renderMenu(); }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = state.menu.filter(item => {
+        if (!item.available) return false;
+        const matchCat = activeCat === "All" || item.category === activeCat;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || (item.desc || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById("itemCountLabel").textContent = filtered.length + " items";
+      document.getElementById("menuGrid").innerHTML = filtered.map(item => `
+        <div class="food-card">
+          <div class="food-img-box" style="cursor:pointer;" onclick="window.location.href='food-detail.html?id=${item.id}'">
+            <img src="${item.image}" alt="${item.name}" onerror="this.src='assets/food/bbq.jpg'" />
+            <button class="food-add-btn" onclick="event.stopPropagation(); addToCart('${item.id}')" title="Add to Cart">+</button>
+          </div>
+          <div class="food-title">${item.name}</div>
+          <div class="food-price-row">
+            ${item.oldPrice ? `<span class="price-old">${HAIDER_POS.formatRs(item.oldPrice)}</span>` : ""}
+            <span class="price-now">${HAIDER_POS.formatRs(item.price)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("searchInput").addEventListener("input", renderMenu);
+
+    // Cart
+    function addToCart(id) {
+      const item = state.menu.find(m => m.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      localStorage.setItem("HAIDER_CUST_CART", JSON.stringify(cart));
+      updateCartBadge();
+    }
+    function updateCartBadge() {
+      const count = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById("cartBadge").textContent = count;
+    }
+    function openCartModal() {
+      renderCartItems();
+      document.getElementById("cartModal").classList.add("open");
+    }
+    function renderCartItems() {
+      const wrap = document.getElementById("cartItemsWrap");
+      if (cart.length === 0) {
+        wrap.innerHTML = `<p style="color:#6b7280; text-align:center; padding:16px;">Your cart is empty. Add items from the menu!</p>`;
+        document.getElementById("cartTotalText").textContent = "Rs. 0";
+        return;
+      }
+      wrap.innerHTML = cart.map((c, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f9fafb; padding:10px 12px; border-radius:10px;">
+          <div>
+            <strong style="font-size:14px;">${c.name}</strong>
+            <div style="font-size:12px; color:#6b7280;">${HAIDER_POS.formatRs(c.price)} each</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn btn-sm btn-outline" style="color:#111; border-color:#d1d5db;" onclick="changeQty(${idx}, -1)">-</button>
+            <strong>${c.qty}</strong>
+            <button type="button" class="btn btn-sm btn-outline" style="color:#111; border-color:#d1d5db;" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      document.getElementById("cartTotalText").textContent = HAIDER_POS.formatRs(total);
+    }
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCartItems();
+    }
+
+    // Checkout + Gmail Confirmation
+    document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cart.length === 0) return alert("Please add items to your cart first.");
+      if (!state.customerSession || !state.customerSession.email) {
+        closeModal("cartModal");
+        openAuthModal();
+        return alert("Please login/register with your Gmail first so we can send your order confirmation!");
+      }
+      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const location = document.getElementById("delAddress").value.trim() + ", " + document.getElementById("delArea").value;
+      const payMethod = document.getElementById("payMethod").value;
+
+      const order = HAIDER_POS.createOrder({
+        type: "Delivery",
+        customerName: state.customerSession.name,
+        customerEmail: state.customerSession.email,
+        customerPhone: state.customerSession.phone,
+        deliveryLocation: location,
+        items: [...cart],
+        total: total,
+        paymentMethod: payMethod,
+        paymentStatus: payMethod === "COD" ? "Unpaid" : "Paid"
+      });
+
+      cart = [];
+      localStorage.setItem("HAIDER_CUST_CART", "[]");
+      updateCartBadge();
+      closeModal("cartModal");
+
+      // Show Gmail Confirmation Modal
+      const emailBody = `Hello ${order.customerName},\n\nThank you for ordering from Haider Fast Food & BBQ!\nOrder ID: ${order.id}\nItems:\n${order.items.map(i => `- ${i.qty}x ${i.name} (${HAIDER_POS.formatRs(i.price * i.qty)})`).join("\n")}\n\nTotal: ${HAIDER_POS.formatRs(order.total)}\nDelivery Location: ${order.deliveryLocation}\nPayment: ${order.paymentMethod}\n\nYour order is now in our Kitchen!`;
+      document.getElementById("gmailToText").textContent = `Confirmation sent to ${order.customerEmail}`;
+      document.getElementById("gmailPreviewBox").innerHTML = emailBody.replace(/\n/g, "<br>");
+      document.getElementById("gmailComposeLink").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(order.customerEmail)}&su=${encodeURIComponent("Haider Fast Food Order Confirmation - " + order.id)}&body=${encodeURIComponent(emailBody)}`;
+      document.getElementById("gmailModal").classList.add("open");
+    });
+
+    // Sections
+    function openSection(sec) {
+      ["menu", "orders", "feedback"].forEach(s => {
+        document.getElementById("sec-" + s).style.display = s === sec ? "block" : "none";
+      });
+      if (sec === "orders") renderMyOrders();
+      if (sec === "feedback") renderFeedback();
+    }
+
+    function renderMyOrders() {
+      state = HAIDER_POS.loadState();
+      const email = state.customerSession ? state.customerSession.email : null;
+      const list = email ? state.orders.filter(o => o.customerEmail === email) : state.orders.slice(0, 5);
+      document.getElementById("myOrdersList").innerHTML = list.map(o => `
+        <div style="background:#fff; padding:16px; border-radius:14px; border:1px solid #e5e7eb; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong>${o.id}</strong> • <span class="badge badge-${o.status}">${o.status}</span>
+            <div style="font-size:13px; color:#6b7280; margin-top:4px;">${o.items.map(i => i.qty + "x " + i.name).join(", ")}</div>
+            <div style="font-size:12px; color:#6b7280;">${o.deliveryLocation}</div>
+          </div>
+          <div style="text-align:right;">
+            <strong style="font-size:16px; color:#d97706;">${HAIDER_POS.formatRs(o.total)}</strong>
+            <div style="font-size:12px; color:#6b7280;">${o.paymentMethod} (${o.paymentStatus})</div>
+          </div>
+        </div>
+      `).join("") || "<p>No orders yet.</p>";
+    }
+
+    function renderFeedback() {
+      state = HAIDER_POS.loadState();
+      document.getElementById("feedbackList").innerHTML = state.feedback.map(f => `
+        <div style="background:#fff; padding:14px; border-radius:12px; border:1px solid #e5e7eb;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${f.name}</strong>
+            <span>${f.rating} / 5</span>
+          </div>
+          <p style="font-size:13.5px; color:#374151; margin-top:6px;">${f.comment}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      HAIDER_POS.addFeedback({
+        name: document.getElementById("fbName").value,
+        email: document.getElementById("fbEmail").value,
+        rating: document.getElementById("fbRating").value,
+        comment: document.getElementById("fbComment").value
+      });
+      e.target.reset();
+      renderFeedback();
+    });
+
+    refreshAuthUI();
+    renderCategories();
+    renderMenu();
+    updateCartBadge();
+  </script>
+</body>
+</html>
